@@ -12,9 +12,11 @@ export const planSchema = z.object({
   questions: z.array(text(150)).max(12),
 });
 
+const role = z.enum(["manager", "staff", "owner"]);
+
 export const actionSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("login"), code: text(120) }),
-  z.object({ action: z.literal("role"), role: z.enum(["manager", "staff", "owner"]) }),
+  z.object({ action: z.literal("login"), role }),
+  z.object({ action: z.literal("role"), role }),
   z.object({ action: z.literal("logout") }),
   z.object({ action: z.literal("reset") }),
   z.object({ action: z.literal("stay"), id: id.optional(), name: text(28), breed: text(35),
