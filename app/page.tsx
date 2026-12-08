@@ -365,7 +365,10 @@ export default function Home() {
         throw Error(body.error);
       }
       setBoard(body.board);
-      if (action.action === "role") go(action.role === "owner" ? "reports" : screen === "reports" ? "dashboard" : screen);
+      if (action.action === "role") {
+        const staffView = screen === "reports" || screen === "plan" ? "tasks" : screen;
+        go(action.role === "owner" ? "reports" : action.role === "staff" ? staffView : screen);
+      }
       if (action.action === "reset" || action.action === "login") {
         setSelected("cola");
         setReset(false);
