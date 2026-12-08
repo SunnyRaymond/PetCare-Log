@@ -2,7 +2,7 @@
 
 《创业学》期末大作业。宠护记面向提供寄养服务的中小型宠物门店，帮助店长把宠主的照护要求转成可执行的任务，帮助员工记录照护与交班，并让宠主查看经店长审核的照护日报。
 
-当前仓库记录 MVP 范围与环境配置约定，应用、数据库迁移和部署待实现。
+[课堂演示手册](DEMO.md) 包含实际操作顺序、可直接粘贴的示例和验收点。
 
 ## MVP 范围
 
@@ -21,23 +21,28 @@
 
 ## 技术方案
 
-- Next.js、TypeScript 和 Tailwind CSS 用于界面和服务端业务逻辑。
-- Supabase PostgreSQL 保存宠物、订单、计划、任务、执行日志、异常、交班、日报和角色。Supabase Auth 用于登录，Storage 用于照护照片。
-- 计划、交班与日报通过服务端调用第三方 LLM。配置先按 OpenAI 兼容 API 设计，供应商和模型可通过环境变量切换。
-- 店长确认计划后，由业务程序按日期和时间生成任务。逾期、角色权限、状态流转和发布由程序校验。
-- 店长管理计划、异常和日报。员工执行任务并交班。宠主只能读取自己获授权的已发布日报。权限由后端及 Supabase 行级安全策略约束。
+- Next.js、TypeScript 和响应式 CSS 用于界面和服务端业务逻辑。
+- Supabase PostgreSQL 保存每个演示工作台的档案、计划、任务、执行日志、异常、交班和日报。会话通过签名 Cookie 隔离。
+- 所有 AI 请求在 Next.js 服务端通过 OpenAI Responses API 发出，固定使用 `gpt-6-luna`。AI 调用失败时界面会显示错误。
+- AI 草稿由店长审核。任务排程、逾期判定、发布状态和权限由业务代码处理。日报同步保留确定性的已完成记录和未完成清单。
+- 三种角色用于课堂演示。后端按当前签名角色校验操作，宠主视图只返回当前工作台的已发布日报。同一工作台的演示者可以切换角色。独立账号、宠主邀请与照片上传留待后续版本。
 
-## 环境配置
+## 本地运行
 
-应用接入后，将 `.env.example` 复制为本地 `.env.local`。部署到 Vercel 时，在项目的 Environment Variables 中填写相同的变量。模型 API Key 通过本地或 Vercel 的服务端配置注入。
+1. 使用 Node.js 20.9 或更高版本，运行 `npm ci`。
+2. 根据 `.env.example` 配置本地 `.env.local`。如已获得 Vercel Development 环境访问权，可同步可拉取的变量。Vercel 标记为 Sensitive 的 OpenAI Key 由托管环境注入，真实模型的演示可直接在托管站点进行。
+3. 首次配置新 Supabase 项目时，运行 `supabase/migrations` 中的迁移。生成 32 字节随机值的十六进制字符串作为 `PETCARE_DB_SECRET`，将其 SHA-256 摘要写进 `petcare_private.settings.secret_hash`。数据库只保存摘要。
+4. 运行 `npm run dev`，访问 `http://localhost:3000`。检查脚本为 `npm run check` 和 `npm run build`。
 
 | 变量 | 用途 |
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase 项目 API 地址 |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase 可公开的客户端密钥 |
-| `LLM_BASE_URL` | 模型供应商提供的 OpenAI 兼容 API 基础地址 |
-| `LLM_API_KEY` | 服务端模型 API 密钥 |
-| `LLM_MODEL` | 供应商提供的模型 ID |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase 客户端可公开密钥 |
+| `LLM_API_KEY` | OpenAI Responses API 服务端密钥 |
+| `PETCARE_DB_SECRET` | 服务端数据库 RPC 鉴权与会话签名 |
+| `PETCARE_DEMO_CODE` | 进入演示工作台的访问码 |
+
+站点使用北京时间计算逾期。演示日期在新建工作台或重置时确定，寄养的起止两天均安排照护。数据在刷新后保留，30 天未更新的练习工作台会在新工作台创建时清理。
 
 ## 课堂演示与验收
 
