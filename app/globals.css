@@ -141,6 +141,12 @@ textarea{resize:vertical}
 .login-content h1{font-size:27px}
 .login-content p{margin:7px 0 17px;color:var(--muted)}
 .login-paw{color:var(--green);margin-bottom:9px}
+.login-roles{display:grid;gap:9px}
+.login-role{display:flex;align-items:center;gap:12px;min-height:65px;padding:9px 12px;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.login-role:hover{border-color:#9ab7a5;background:#f4f8f2}
+.login-role-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#e5efe2;color:var(--green)}
+.login-role strong,.login-role small{display:block}
+.login-role>svg{color:var(--green)}
 @media(max-width:1040px){.shell{grid-template-columns:182px minmax(0,1fr)}.topbar{padding-inline:23px}.content{padding-inline:23px}.hero-copy{width:65%}}
 @media(max-width:770px){
   .shell{display:block}.sidebar{height:auto;position:static;padding:12px 12px 0;border-right:0;border-bottom:1px solid var(--line)}

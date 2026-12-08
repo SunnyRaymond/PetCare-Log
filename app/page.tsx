@@ -365,14 +365,15 @@ export default function Home() {
         throw Error(body.error);
       }
       setBoard(body.board);
-      if (action.action === "role") {
+      if (action.action === "role" || action.action === "login") {
         const staffView = screen === "reports" || screen === "plan" ? "tasks" : screen;
-        go(action.role === "owner" ? "reports" : action.role === "staff" ? staffView : screen);
+        const start = action.action === "login" ? "dashboard" : screen;
+        go(action.role === "owner" ? "reports" : action.role === "staff" ? (action.action === "login" ? "tasks" : staffView) : start);
       }
       if (action.action === "reset" || action.action === "login") {
         setSelected("cola");
         setReset(false);
-        go("dashboard");
+        if (action.action === "reset") go("dashboard");
       }
       if (action.action === "approve") setNotice("计划已确认，分日任务已生成。");
       if (action.action === "publish") setNotice("日报已发布，可切换到宠主视图查看。");
@@ -387,12 +388,21 @@ export default function Home() {
   if (!board) return <main className="login">
     <section className="login-picture"><Brand /><h1>让每一次寄养<br />都有迹可循。</h1></section>
     <div className="login-content"><PawPrint className="login-paw" size={29} />
-      <h1>进入演示工作台</h1><p>使用课堂演示访问码进入青禾宠物旅馆。</p>
-      <Forms className="stack" onSubmit={data => run({ action: "login", code: val(data, "code") })}>
-        <label>演示访问码<input name="code" type="password" required autoComplete="off" /></label>
-        {error && <p role="alert" className="feedback error">{error}</p>}
-        <button className="primary" disabled={!!busy}>{busy ? "正在进入…" : "进入工作台"} <ArrowRight size={18} /></button>
-      </Forms>
+      <h1>选择你的角色</h1><p>进入青禾宠物旅馆，查看对应的照护工作。</p>
+      {error && <p role="alert" className="feedback error">{error}</p>}
+      <div className="login-roles">
+        {([
+          { role: "manager", icon: House, description: "登记寄养、审核计划和日报" },
+          { role: "staff", icon: ClipboardList, description: "执行照护、跟进异常和交班" },
+          { role: "owner", icon: PawPrint, description: "查看已发布的照护日报" },
+        ] as const).map(({ role, icon: Icon, description }) =>
+          <button className="login-role" key={role} disabled={!!busy} onClick={() => run({ action: "login", role })}>
+            <span className="login-role-icon"><Icon size={21} /></span>
+            <span className="grow"><strong>{roles[role]}视图</strong><small>{description}</small></span>
+            {busy === "login" ? <LoaderCircle className="spin" size={17} /> : <ArrowRight size={17} />}
+          </button>
+        )}
+      </div>
     </div>
   </main>;
 

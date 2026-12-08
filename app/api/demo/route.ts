@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { dateOffset, demoDay, roles, seed, taskStatus, type Role, type Workspace } from "@/lib/domain";
 import { actionSchema, type Action } from "@/lib/inputs";
 import { createPlan, summarize } from "@/lib/model";
-import { AppError, database, makeSession, readSession, same, secret } from "@/lib/server";
+import { AppError, database, makeSession, readSession } from "@/lib/server";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -178,11 +178,10 @@ export async function POST(request: NextRequest) {
       return response;
     }
     if (action.action === "login") {
-      if (!same(action.code, secret("PETCARE_DEMO_CODE"))) throw new AppError("演示访问码不正确。", 401);
       const id = randomUUID();
       const saved = need((await database("create", id, { state: seed(), revision: 0 })) ?? undefined);
-      const response = reply({ board: board(saved.state, "manager") });
-      response.cookies.set(cookie, makeSession(id, "manager"), cookieOptions);
+      const response = reply({ board: board(saved.state, action.role) });
+      response.cookies.set(cookie, makeSession(id, action.role), cookieOptions);
       return response;
     }
     if (!session) throw new AppError("请先进入演示工作台。", 401);
